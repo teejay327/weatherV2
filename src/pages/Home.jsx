@@ -44,7 +44,10 @@ const Home = () => {
       <div>
         <ul className="mt-1 space-y-2">
           {cities.map((city) => (
-            <li key={city} className="grid grid-cols-4 items-center gap-0">
+            <li
+              key={city}
+              className="grid grid-cols-[1.5fr_0.8fr_0.7fr_1fr] sm:grid-cols-4 items-center gap-1 sm:gap-0"
+            >
               <span className="text-xl">{city}</span>
               {weatherData[city] ? (
                 <>
