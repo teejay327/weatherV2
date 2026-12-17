@@ -2,6 +2,8 @@ import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 
+const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
+
 const glowingDotIcon = L.divIcon({
   className: "mini-map-dot",
   html: '<div class="mini-map-dot-inner"></div>',
@@ -31,7 +33,8 @@ const MiniNightMap = ({ location }) => {
       >
         {/* Dark earth basemap */}
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          // url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url={`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${cartoApiKey}`}
           attribution='&copy; <a href="https://carto.com/attributions">CARTO</a>'
         />
         <Marker position={centre} icon={glowingDotIcon} />
