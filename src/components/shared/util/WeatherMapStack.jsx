@@ -15,21 +15,32 @@ const MapInitializer = ({ setMap }) => {
 
 const WeatherMapStack = () => {
   const key = import.meta.env.WEATHER_API_KEY;
-  const [timestamp, setTimestamp] = useState(null);
+  const [radarFrame, setRadarFrame] = useState(null);
   const [mapInstance, setMapInstance] = useState(null);
 
   useEffect(() => {
-    const fetchTimestamps = async() => {
+    const fetchRadarFrame = async() => {
       try {
         const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        
         const data = await res.json();
-        const lastValidTimestamp = data.radar?.past?.slice(-1)[0]?.time;
-        if (lastValidTimestamp) setTimestamp(lastValidTimestamp);
+        const latestFrame = data.radar?.past?.slice(-1)[0];
+
+        if (data.host && latestFrame?.path) {
+          setRadarFrame({
+            host: data.host,
+            path: latestFrame.path,
+            time: latestFrame.time
+          });
+        } else {
+          console.warn('No valid Rainviewer radar frame found');
+        }
       } catch (err) {
-        console.log('Failed to fetch Rainviewer timestamps', err);
+        console.log('Failed to fetch RainViewer radar frame:', err);
       }
     };
-    fetchTimestamps();
+    fetchRadarFrame();
   },[]);
 
   return (
@@ -61,7 +72,12 @@ const WeatherMapStack = () => {
         )}
 
         {/* Radar Cloud Layer */}
-        {timestamp && <RainViewerLayer map={mapInstance} timestamp={timestamp} />}
+        {radarFrame && mapInstance && (
+          <RainViewerLayer
+            map={mapInstance}
+            radarFrame={radarFrame}
+          />
+        )}
 
         {/* <LayersControl position="topright">
           <BaseLayer checked name="Satellite">
