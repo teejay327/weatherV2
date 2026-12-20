@@ -11,19 +11,22 @@ const MainNavigation = ({ isMobile = false, closeMenu }) => {
   const { token, logout } = useAuth();
   const isLoggedIn = !!token;
 
-  const handleClick = (event) => {
+  const handleClick = () => {
     if (typeof closeMenu === "function") closeMenu();
   }
 
-  const baseLink = "bg-stone-800 text-slate-200 rounded-md px-4 py-2 min-h-[44px] inline-flex items-center hover:bg-slate-700 hover:text-yellow-700"
-  const activeLinkClass = "text-yellow-400";
-  const navClass = ({ isActive }) => baseLink + (isActive ? activeLinkClass : "");
-  // For "virtual" tabs that are controlled by ?show=...
-  const navClassByShow = (showValue) => baseLink + (activeLink === showValue ? activeLinkClass : "");
+  const linkClass = (active = false) => [
+    "bg-stone-800 rounded-md py-2 min-h-[44px] inline-flex items-center hover:bg-slate-700",
+    isMobile ? "w-full justify-center px-2" : "px-4",
+    active ? "text-amber-400" : "text-slate-200 hover:text-yellow-400"
+  ].join(" ");
+
+  const navClass = ({ isActive }) => linkClass(isActive);
+  const navClassByShow = (showValue) => linkClass(activeLink === showValue);
 
   return (
-    <nav >
-      <ul className={`flex ${isMobile ? "flex-col space-y-4" : "space-x-6"}`} >
+    <nav>
+      <ul className={isMobile ? "grid grid-cols-2 gap-3" : "flex space-x-6"}>
         <li>
           <NavLink 
             to="/" 
@@ -68,7 +71,7 @@ const MainNavigation = ({ isMobile = false, closeMenu }) => {
             <li>
               <NavLink
                 to={place ? `/tomorrow?place=${encodeURIComponent(place)}` : "/search"}
-                className={navClass}
+                className={({ isActive }) => linkClass(Boolean(place) && isActive)}
                 onClick={handleClick}
               >
                 Tomorrow
@@ -96,9 +99,9 @@ const MainNavigation = ({ isMobile = false, closeMenu }) => {
                 logout();
                 toast("You've been logged out!");
                 navigate('/');
-                handleNav();
+                handleClick();
               }}
-              className={baseLink + " justify-center hover:text-yellow-400"}
+              className={linkClass()}
             >
               Logout
             </button>
