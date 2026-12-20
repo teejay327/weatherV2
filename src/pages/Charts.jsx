@@ -1,33 +1,50 @@
 import WindyRadar from '../components/shared/FormElements/WindyRadar.jsx';
-import WeatherMapStack  from '../components/shared/util/WeatherMapStack.jsx';
+import WeatherMapStack from '../components/shared/util/WeatherMapStack.jsx';
 
 const Charts = () => {
 
   return (
-    <div className="bg-weather-teal text-stone-200 mb-4">
-      <p className="text-2xl">Weather Charts</p>
-      <div>
-        <h2>Brisbane Radar</h2>
-        <div className="border rounded-md shadow-lg overflow-hidden">
-        <WindyRadar />
-        </div>
-      </div>
+    <div className="bg-weather-teal text-stone-200 mb-6">
 
-      <div>
-        <h2>Brisbane satellite view</h2>
-        <WeatherMapStack  />
-        {/* <div className="border rounded-md shadow-lg overflow-hidden">
-          <iframe className="w-full h-[500px] rounded-md"
-            title="Australian satellite viewer"
-            src="https://www.bom.gov.au/australia/satellite/"
-            width="100%"
-            height="500"
-            alt="Brisbane satellite"
-          />
-        </div> */}
-      </div>
+      {/* Page heading */}
+      <h2 className="text-2xl font-semibold mb-2">
+        Weather Charts
+      </h2>
+
+      <hr className="border-stone-300/40 mb-6" />
+
+      {/* Rain and Thunder Forecast */}
+      <section className="mb-8">
+
+        <h3 className="text-xl font-semibold text-amber-400 mb-1">
+          Rain &amp; Thunder Forecast
+        </h3>
+
+        <p className="text-sm text-stone-300 mb-3">
+          Explore forecast rainfall, thunderstorms and wind patterns.
+        </p>
+
+        <div className="border border-stone-300/40 rounded-lg
+                        shadow-lg overflow-hidden">
+          <WindyRadar />
+        </div>
+      </section>
+
+      {/* Rainfall Radar */}
+      <section>
+
+        <h3 className="text-xl font-semibold text-amber-400 mb-1">
+          Rainfall Radar
+        </h3>
+
+        <p className="text-sm text-stone-300 mb-3">
+          View the latest available rainfall radar observations.
+        </p>
+
+        <WeatherMapStack />
+      </section>
     </div>
-  )
-}
+  );
+};
 
 export default Charts;
