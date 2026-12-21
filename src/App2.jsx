@@ -11,9 +11,9 @@ const App2 = () => {
         <div className="flex flex-col min-h-screen bg-weather-teal">
           <Header />
           <div className="flex flex-1 overflow-hidden">
-            <Sidebar className="w-64 bg-gray-800 text-stone-200 min-h-full" />
-            <div className="border-l-2 border-teal-500/40"></div>
-            <div className="flex-1 px-3 overflow-auto">
+            <Sidebar />
+            <div className="hidden md:block border-l-2 border-teal-500/40"></div>
+            <div className="flex-1 min-w-0 px-3 overflow-auto">
               <Outlet />
             </div>
           </div>

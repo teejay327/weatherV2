@@ -20,11 +20,7 @@ const Sidebar = () => {
           }
         });
 
-        // token debug
-        console.log("[Sidebar] sending token:", token);
-
         setRecentLocations(response.data);
-        console.log("[DEBUG] Recent locations fetched:", response.data)
       } catch(error) {
         console.error("Failed to fetch recent locations:", error.response?.data || error.message);
       }
@@ -35,10 +31,10 @@ const Sidebar = () => {
     }, [token])
    
   return (
-    <aside className={`w-1/4 h-full px-2 py-4 bg-stone-800 md:w-72 text-stone-300 rounded-r-md
-      transition-all duration-300 ease-in-out ${isOpen ? "w-64 px-4" : "w-[8px] overflow-hidden" } md:w-72`}
-     onMouseEnter={() => setIsOpen(true)}
-     onMouseLeave={() => setIsOpen(false)}
+    <aside className={`hidden md:block h-full px-2 py-4 bg-stone-800 md:w-72 text-stone-300 rounded-r-md
+      transition-all duration-300 ease-in-out ${isOpen ? "px-4" : "overflow-hidden" }`}
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
     >
       <div className={`transition-opacity duration-300 ${
         isOpen ? "opacity-100 visible w-full" : "opacity-0 invisible w-0"
