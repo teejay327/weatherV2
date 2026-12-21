@@ -1,6 +1,8 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 export const AuthContext = createContext({
   token: null,
   login: () => {},
@@ -19,7 +21,9 @@ export const AuthProvider = ({ children }) => {
       try {
         if (storedToken.split(".").length === 3) {
         setToken(storedToken);
-        console.log("[AuthProvider] loaded valid token from localStorage:", storedToken);
+        if (import.meta.env.DEV) {
+          console.log("[AuthProvider] Session restored successfully");
+        }
       } else {
         console.warn("[AuthProvider] Invalid token format, clearing it now!");
         localStorage.removeItem("token");
@@ -62,7 +66,7 @@ export const AuthProvider = ({ children }) => {
 
     const validateToken = async() => {
       try {
-        const res = await fetch('http://localhost:5000/api/users/validate', {
+        const res = await fetch(`${API_BASE}/api/users/validate`, {
           headers: {Authorization: `Bearer ${storedToken}`}
         });
         const data = await res.json();
@@ -94,7 +98,7 @@ export const AuthProvider = ({ children }) => {
 
     const interval = setInterval(async() => {
       try {
-        const res = await fetch('http://localhost:5000/api/users/validate', {
+        const res = await fetch(`${API_BASE}/api/users/validate`, {
           headers: { Authorization: `Bearer ${token}`}
         })
         const data = await res.json();
