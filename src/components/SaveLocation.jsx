@@ -36,7 +36,6 @@ const SaveLocation = ({ onLocationSaved }) => {
         }
       );
 
-      console.log("[DEBUG] Location saved:", response.data);
       setStatus('location saved successfully!');
       setLocation('');
       if (onLocationSaved) onLocationSaved();
