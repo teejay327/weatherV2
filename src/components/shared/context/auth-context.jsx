@@ -15,26 +15,6 @@ export const AuthProvider = ({ children }) => {
   const [token,setToken] = useState(null);
   const [isLoading, setIsLoading ] = useState(true);
 
-  useEffect(() => {
-    const storedToken = localStorage .getItem("token");
-    if (storedToken) {
-      try {
-        if (storedToken.split(".").length === 3) {
-        setToken(storedToken);
-        if (import.meta.env.DEV) {
-          console.log("[AuthProvider] Session restored successfully");
-        }
-      } else {
-        console.warn("[AuthProvider] Invalid token format, clearing it now!");
-        localStorage.removeItem("token");
-      } 
-      } catch (err) {;
-        console.error("[AuthProvider] Failed to read token, clearing it now!");
-        localStorage.removeItem("token");
-      }
-    }
-  }, []);
-
   // on login save token to state & localStorage
   const login =  useCallback((newToken) => {
     if (newToken && newToken.split(".").length === 3) {
@@ -54,43 +34,138 @@ export const AuthProvider = ({ children }) => {
     console.log("[AuthProvider] logged out, token cleared!");
   }, []);
 
-  // validate token on startup
+  // Validate stored token on startup
   useEffect(() => {
-    setIsLoading(true);
-    const storedToken = localStorage.getItem('token');
-    if (!storedToken) {
-      setIsLoading(false);
-      console.log('[AuthProvider] no token found on startup - skipping validation');
-      return;
-    };
+    const controller = new AbortController();
 
-    const validateToken = async() => {
+    const validateToken = async () => {
+      setIsLoading(true);
+
       try {
+        const storedToken = localStorage.getItem("token");
+
+        // No existing session
+        if (!storedToken) {
+          return;
+        }
+
+        // Reject malformed tokens
+        if (storedToken.split(".").length !== 3) {
+          logout();
+          return;
+        }
+
+        // Verify token with the backend
         const res = await fetch(`${API_BASE}/api/users/validate`, {
-          headers: {Authorization: `Bearer ${storedToken}`}
+          headers: {
+            Authorization: `Bearer ${storedToken}`
+          },
+          signal: controller.signal,
+          cache: "no-store"
         });
+
+        // Ignore cancelled or superseded sessions
+        if (
+          controller.signal.aborted ||
+          localStorage.getItem("token") !== storedToken
+        ) {
+          return;
+        }
+
+        // Invalid or expired token
+        if (res.status === 401 || res.status === 403) {
+          logout();
+          toast.error("Session expired. Please log in again.");
+          return;
+        }
+
+        // Unexpected server response
+        if (!res.ok) {
+          throw new Error(`Validation failed: ${res.status}`);
+        }
+
         const data = await res.json();
 
-        if (res.ok && data?.token) {
-          localStorage.setItem('token', data.token);
-          setToken(data.token);
-          console.log('[AuthProvider] token validated & refreshed');
-        } else {
-          console.warn('[AuthProvider] token invlaid - logging out');
-          logout()
-          toast.error('session expired - please log in again');
+        // Check again after reading the response
+        if (
+          controller.signal.aborted ||
+          localStorage.getItem("token") !== storedToken
+        ) {
+          return;
         }
-      } catch(err) {
-        console.error('[AuthProvider] token validation error:', err);
-        logout();
-        toast.error('session validaion failed - please log in again');
+
+        // Confirm a refreshed token was returned
+        if (
+          typeof data?.token !== "string" ||
+          data.token.split(".").length !== 3
+        ) {
+          throw new Error("Invalid validation response");
+        }
+
+        // Restore the verified session
+        localStorage.setItem("token", data.token);
+        setToken(data.token);
+
+        if (import.meta.env.DEV) console.log("[AuthProvider] Session validated and restored");
+
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        console.error("[AuthProvider] Session validation failed:", err.message);
+
+        toast.error("Unable to verify your session. Please refresh and try again.");
+
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     validateToken();
+
+    // Cancel outstanding validation requests on cleanup
+    return () => controller.abort();
+
   }, [logout]);
+
+  // // validate token on startup
+  // useEffect(() => {
+  //   setIsLoading(true);
+  //   const storedToken = localStorage.getItem('token');
+  //   if (!storedToken) {
+  //     setIsLoading(false);
+  //     console.log('[AuthProvider] no token found on startup - skipping validation');
+  //     return;
+  //   };
+
+  //   const validateToken = async() => {
+  //     try {
+  //       const res = await fetch(`${API_BASE}/api/users/validate`, {
+  //         headers: {Authorization: `Bearer ${storedToken}`}
+  //       });
+  //       const data = await res.json();
+
+  //       if (res.ok && data?.token) {
+  //         localStorage.setItem('token', data.token);
+  //         setToken(data.token);
+  //         console.log('[AuthProvider] token validated & refreshed');
+  //       } else {
+  //         console.warn('[AuthProvider] token invlaid - logging out');
+  //         logout()
+  //         toast.error('session expired - please log in again');
+  //       }
+  //     } catch(err) {
+  //       console.error('[AuthProvider] token validation error:', err);
+  //       logout();
+  //       toast.error('session validaion failed - please log in again');
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+
+  //   validateToken();
+  // }, [logout]);
 
   // silent refresh every 60 mins
   useEffect(() => {
