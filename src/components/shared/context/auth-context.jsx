@@ -129,70 +129,76 @@ export const AuthProvider = ({ children }) => {
 
   }, [logout]);
 
-  // // validate token on startup
-  // useEffect(() => {
-  //   setIsLoading(true);
-  //   const storedToken = localStorage.getItem('token');
-  //   if (!storedToken) {
-  //     setIsLoading(false);
-  //     console.log('[AuthProvider] no token found on startup - skipping validation');
-  //     return;
-  //   };
-
-  //   const validateToken = async() => {
-  //     try {
-  //       const res = await fetch(`${API_BASE}/api/users/validate`, {
-  //         headers: {Authorization: `Bearer ${storedToken}`}
-  //       });
-  //       const data = await res.json();
-
-  //       if (res.ok && data?.token) {
-  //         localStorage.setItem('token', data.token);
-  //         setToken(data.token);
-  //         console.log('[AuthProvider] token validated & refreshed');
-  //       } else {
-  //         console.warn('[AuthProvider] token invlaid - logging out');
-  //         logout()
-  //         toast.error('session expired - please log in again');
-  //       }
-  //     } catch(err) {
-  //       console.error('[AuthProvider] token validation error:', err);
-  //       logout();
-  //       toast.error('session validaion failed - please log in again');
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
-
-  //   validateToken();
-  // }, [logout]);
-
   // silent refresh every 60 mins
   useEffect(() => {
     if (!token) return;
 
-    const interval = setInterval(async() => {
+    const controller = new AbortController();
+    let isRefreshing = false;
+
+    const isCurrentSession = () => !controller.signal.aborted && 
+      localStorage.getItem("token") === token;
+    
+    const refreshToken = async() => {
+      // prevent overlapping or obsolete requests
+      if (isRefreshing || !isCurrentSession()) return;
+
+      isRefreshing = true;
+
       try {
         const res = await fetch(`${API_BASE}/api/users/validate`, {
-          headers: { Authorization: `Bearer ${token}`}
-        })
+          headers: { Authorization: `Bearer ${token}`},
+          signal: controller.signal,
+          cache: "no-store"
+        });
+
+        // ignore obsolete responses
+        if (!isCurrentSession()) return;
+
+        // invalid or expired token
+        if (res.status === 401 || res.status === 403) {
+          logout();
+          toast.error("Session expired - please login again");
+          return;
+        }
+
+        // unexpected server response
+        if (!res.ok) throw new Error(`Token refresh failed: ${res.status}`);
+
         const data = await res.json();
 
-        if (res.ok && data?.token) {
-          localStorage.setItem('token', data.token);
-          setToken(data.token);
-          console.log('[AuthProvider] token auto-refreshed silently');
-        } else {
-          console.warn('[AuthProvider] auto-refresh failed - logging out');
-          logout();
-          toast.error('session expired - please log in again');
-        }
-      } catch(err) {
-        console.error('[AuthProvider] silent refresh error:', err);
-      }
-    }, 1000 * 60 * 60) // every 60 minutes
+        // check session again after reading response
+        if (!isCurrentSession()) return;
 
-    return() => clearInterval(interval);
+        // confirm refreshed tokem format
+        if (typeof data?.token !== "string" || data.token.split(".").length !== 3) throw new Error("Invalid token refresh response");
+
+        // store refreshed token
+        localStorage.setItem('token', data.token);
+        setToken(data.token);
+
+        if (import.meta.env.DEV) console.log("[AuthProvider] Token auto-refreshed silently");
+      } catch(err) {
+        if (!isCurrentSession()) return;
+
+        if (import.meta.env.DEV) {
+          console.warn("[AuthProvider] Silent refresh failed:",
+          err.message);
+        }
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    const interval = setInterval(
+      refreshToken, 1000 * 60 * 60
+    );
+
+    // clear timer and cancel outstanding requests
+    return() => {
+      clearInterval(interval);
+      controller.abort();
+    };
   }, [token, logout]);
 
   return (
