@@ -116,3 +116,44 @@ const getFiveDayForecastByCity = async(req,res) => {
 };
 
 export { getWeatherByCity, getWeatherByCoords, getFiveDayForecastByCity };
+
+const getUVIndex = async(req,res) => {
+  try {
+    const { lat, lon } = req.query;
+
+    // validate co-ordinates
+    if (
+      typeof lat !== "string" ||
+      typeof lon !== "string" ||
+      !lat.trim() ||
+      !lon.trim()
+    ) {
+      return res.status(400).json({
+        message: "Latitude and longitude are required"
+      });
+    }
+
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 || latitude > 90 ||
+      longitude < -180 || longitude > 180
+    ) {
+      return res.status(400).json({
+        message: "Invalid latitude or longitude"
+      });
+    }
+
+  } catch(err) {
+    console.error("[getUVIndex] error:",
+      err?.response?.data || err?.message
+    );
+
+    return res.status(502).json({
+      message: "Failed to fetch UV Index data"
+    });
+  }
+};
