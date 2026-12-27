@@ -115,7 +115,7 @@ const getFiveDayForecastByCity = async(req,res) => {
   }
 };
 
-export { getWeatherByCity, getWeatherByCoords, getFiveDayForecastByCity };
+export { getWeatherByCity, getWeatherByCoords, getFiveDayForecastByCity, getUVIndex };
 
 const getUVIndex = async(req,res) => {
   try {
@@ -146,6 +146,52 @@ const getUVIndex = async(req,res) => {
         message: "Invalid latitude or longitude"
       });
     }
+
+    // Request UV data from Open-Meteo
+    const url = "https://api.open-meteo.com/v1/forecast";
+
+    const response = await axios.get(url, {
+      params: {
+        latitude,
+        longitude,
+        current: "uv-index",
+        daily: "uv_index_max",
+        timezone: "auto",
+        forecast_days: 6
+      },
+      timeout: 10000
+    });
+
+    const data = response.data;
+
+    // extract current UV Index & forecast arrays
+    const currentUV = data.current?.uv_index ?? null;
+    const dates = data.daily?.time;
+    const maxUVValues = data.daily?.uv_index_max;
+
+    // check daily forecast integrity
+    if (
+      !Array.isArray(dates) ||
+      !Array.isArray(maxUVValues) ||
+      dates.length === 0 ||
+      dates.length !== maxUVValues.length
+    ) {
+      return res.status(502).json({
+        message: "Invalid UV forecast data"
+      });
+    }
+
+    // combine forecast dates and maximum UV values
+    const forecastUV = dates.map((date, index) => ({
+      date,
+      maxUV: maxUVValues[index] ?? null
+    }));
+
+    // return simplified UV data
+    return res.status(200).json({
+      currentUV,
+      forecastUV
+    })
 
   } catch(err) {
     console.error("[getUVIndex] error:",
