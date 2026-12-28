@@ -115,8 +115,6 @@ const getFiveDayForecastByCity = async(req,res) => {
   }
 };
 
-export { getWeatherByCity, getWeatherByCoords, getFiveDayForecastByCity, getUVIndex };
-
 const getUVIndex = async(req,res) => {
   try {
     const { lat, lon } = req.query;
@@ -154,7 +152,7 @@ const getUVIndex = async(req,res) => {
       params: {
         latitude,
         longitude,
-        current: "uv-index",
+        current: "uv_index",
         daily: "uv_index_max",
         timezone: "auto",
         forecast_days: 6
@@ -203,3 +201,5 @@ const getUVIndex = async(req,res) => {
     });
   }
 };
+
+export { getWeatherByCity, getWeatherByCoords, getFiveDayForecastByCity, getUVIndex };
