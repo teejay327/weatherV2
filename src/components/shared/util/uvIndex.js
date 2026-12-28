@@ -36,7 +36,7 @@ const getUVColour = (uv) => {
 
 const getUVComment = (uv) => {
   switch (getUVLevel(uv)) {
-    case "Low": return "Low UV leves are expected";
+    case "Low": return "Low UV levels are expected";
 
     case "Moderate": return "Moderate UV levels are expected and sun protection is recommended.";
 
