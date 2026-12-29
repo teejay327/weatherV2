@@ -171,14 +171,16 @@ const CurrentLocation = () => {
           </span>
         </p>
 
-        {/* NEW: Current UV Index */}
-        <UVIndex uv={uvData?.currentUV} />
+        <UVIndex 
+           uv={uvData?.currentUV} 
+           label="Current UV"
+        />
 
       </div>
 
       <div className="mt-8">
         {show === 'charts' && <Charts />}
-        {show === 'fivedays' && <FiveDays />}
+        {show === 'fivedays' && <FiveDays uvForecast={uvData?.forecastUV} />}
       </div>
     </div>
   );
