@@ -10,6 +10,7 @@ import HumidityIcon from "../components/icons/HumidityIcon";
 import SunriseIcon from "../components/icons/SunriseIcon";
 import SunsetIcon from "../components/icons/SunsetIcon";
 import WindIcon from "../components/icons/WindIcon";
+import UVIndex from "../components/UI/Elements/UVIndex.jsx";
 
 const formatSunTime = (unixSeconds, timezoneOffsetSeconds = 0) => {
   if (!unixSeconds || typeof unixSeconds !== "number") return "--";
@@ -81,6 +82,39 @@ const Tomorrow = () => {
 
         const lat = cityWeather.lat ?? cityWeather.latitude ?? cityWeather.coord?.lat;
         const lon = cityWeather.lon ?? cityWeather.longitude ?? cityWeather.coord?.lon;
+
+        let tomorrowUV = null;
+
+        if (Number.isFinite(lat) && Number.isFinite(lon)) {
+          try {
+            const uvRes = await axios.get(
+              apiUrl("api/weather/uv"),
+              {
+                params: { lat, lon},
+                timeout: 10000
+              }
+            );
+
+            const timezoneOffset = cityWeather.timezoneOffset ?? 0;
+            const localTomorrow = new Date(Date.now() + timezoneOffset * 1000);
+
+            localTomorrow.setUTCDate(
+              localTomorrow.getUTCDate() + 1
+            );
+
+            const tomorrowDate = localTomorrow
+              .toISOString()
+              .split("T")[0];
+
+            const tomorrowEntry = uvForecast?.find(
+              entry = entry.date === tomorrowDate
+            );
+
+            tomorrowUV = tomorrowEntry?.maxUV ?? null;
+          } catch(err) {
+            console.error("Unable to retrieve tomorrow's UV forecast", err.message);
+          }
+        }
 
         let sunriseStr = "--";
         let sunsetStr = "--";
