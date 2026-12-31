@@ -1,29 +1,47 @@
-import { useEffect, useRef, useState } from 'react';
-import { MapContainer, TileLayer, useMap, LayersControl } from 'react-leaflet';
+
+import { useEffect, useState } from 'react';
+import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import RainViewerLayer from './RainViewerLayer';
 import './WeatherMapStack.css';
 
-// const { BaseLayer, Overlay } = LayersControl;
 const MapInitializer = ({ setMap }) => {
   const map = useMap();
+
   useEffect(() => {
     setMap(map);
-  }, [map]);
-  return null;
-}
+  }, [map, setMap]);
 
-const WeatherMapStack = () => {
+  return null;
+};
+
+// Reposition the map when location coordinates change
+const MapRecenter = ({ lat, lon }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      map.setView([lat, lon], map.getZoom());
+    }
+  }, [map, lat, lon]);
+
+  return null;
+};
+
+const WeatherMapStack = ({ lat, lon }) => {
   const key = import.meta.env.WEATHER_API_KEY;
   const [radarFrame, setRadarFrame] = useState(null);
   const [mapInstance, setMapInstance] = useState(null);
 
   useEffect(() => {
-    const fetchRadarFrame = async() => {
+    const fetchRadarFrame = async () => {
       try {
-        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+        const res = await fetch(
+          'https://api.rainviewer.com/public/weather-maps.json'
+        );
+
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        
+
         const data = await res.json();
         const latestFrame = data.radar?.past?.slice(-1)[0];
 
@@ -36,33 +54,39 @@ const WeatherMapStack = () => {
         } else {
           console.warn('No valid Rainviewer radar frame found');
         }
+
       } catch (err) {
-        console.log('Failed to fetch RainViewer radar frame:', err);
+        console.log(
+          'Failed to fetch RainViewer radar frame:',
+          err
+        );
       }
     };
+
     fetchRadarFrame();
-  },[]);
+  }, []);
 
   return (
     <div className="w-full h-[500px] rounded-lg overflow-hidden shadow-lg border border-stone-300/40">
       <MapContainer
-        center={[-28.04, 153.01]}
-        // center={[-12.46,130.84]}
+        center={[lat, lon]}
         zoom={7}
         scrollWheelZoom={true}
         style={{ height: '100%', width: '100%' }}
       >
         <MapInitializer setMap={setMapInstance} />
 
-        <TileLayer 
+        <MapRecenter lat={lat} lon={lon} />
+
+        <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="@OpenStreetMap contributors"
           zIndex={1}
         />
-        
-        {/* OpenWeatherMap Cloud coverager layer */}
+
+        {/* OpenWeatherMap Cloud coverage layer */}
         {key && (
-          <TileLayer 
+          <TileLayer
             url={`https://tile.openweathermap.org/map/clouds/{z}/{x}/{y}.png?appid=${key}`}
             attribution="Clouds@OpenWeatherMap"
             opacity={0.7}
@@ -71,7 +95,7 @@ const WeatherMapStack = () => {
           />
         )}
 
-        {/* Radar Cloud Layer */}
+        {/* Rainfall Radar Layer */}
         {radarFrame && mapInstance && (
           <RainViewerLayer
             map={mapInstance}
@@ -81,7 +105,7 @@ const WeatherMapStack = () => {
 
       </MapContainer>
     </div>
-  )
-}
+  );
+};
 
-export default WeatherMapStack ;
+export default WeatherMapStack;
