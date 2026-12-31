@@ -179,7 +179,7 @@ const CurrentLocation = () => {
       </div>
 
       <div className="mt-8">
-        {show === 'charts' && <Charts />}
+        {show === 'charts' && (<Charts lat={lat} lon={lon} />)}
         {show === 'fivedays' && <FiveDays uvForecast={uvData?.forecastUV} />}
       </div>
     </div>

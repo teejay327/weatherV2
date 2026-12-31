@@ -1,7 +1,16 @@
+
 import WindyRadar from '../components/shared/FormElements/WindyRadar.jsx';
 import WeatherMapStack from '../components/shared/util/WeatherMapStack.jsx';
 
-const Charts = () => {
+const Charts = ({ lat, lon }) => {
+
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return (
+      <p className="text-stone-300 p-4">
+        Location coordinates are unavailable.
+      </p>
+    );
+  }
 
   return (
     <div className="bg-weather-teal text-stone-200 mb-6">
@@ -26,7 +35,7 @@ const Charts = () => {
 
         <div className="border border-stone-300/40 rounded-lg
                         shadow-lg overflow-hidden">
-          <WindyRadar />
+          <WindyRadar lat={lat} lon={lon} />
         </div>
       </section>
 
@@ -41,7 +50,7 @@ const Charts = () => {
           View the latest available rainfall radar observations.
         </p>
 
-        <WeatherMapStack />
+        <WeatherMapStack lat={lat} lon={lon} />
       </section>
     </div>
   );
