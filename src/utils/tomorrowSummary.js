@@ -1,3 +1,5 @@
+import { getUVComment } from "../components/shared/util/uvIndex.js";
+
 const isRealTime = (t) => typeof t === "string" && t.trim() && t.trim() !== "--";
 
 const fmtTempRange = (minTemp, maxTemp) => {
@@ -19,7 +21,8 @@ const generateTomorrowSummary = ({
   windSpeed,
   rainChance,
   sunrise = "--",
-  sunset = "--"
+  sunset = "--",
+  tomorrowUV = null
 } = {}) => {
 
   const parts = [];
@@ -57,6 +60,14 @@ const generateTomorrowSummary = ({
   if (typeof rainChance === "number") {
     if (rainChance >= 60) parts.push("The evening may be a little unsettled, with a possible storm.");
     else parts.push("The evening should be pleasant with little risk of storms.");
+   }
+
+   if (Number.isFinite(tomorrowUV) && tomorrowUV >= 0) {
+    const uvComment = getUVComment(tomorrowUV);
+
+    if (uvComment) {
+      parts.push(uvComment)
+    }
    }
 
    return parts.join(" ").replace(/\s+/g, " ").trim();

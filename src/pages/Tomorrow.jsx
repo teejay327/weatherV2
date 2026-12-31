@@ -88,7 +88,7 @@ const Tomorrow = () => {
         if (Number.isFinite(lat) && Number.isFinite(lon)) {
           try {
             const uvRes = await axios.get(
-              apiUrl("api/weather/uv"),
+              apiUrl("/api/weather/uv"),
               {
                 params: { lat, lon},
                 timeout: 10000
@@ -106,8 +106,10 @@ const Tomorrow = () => {
               .toISOString()
               .split("T")[0];
 
+            const uvForecast = uvRes.data?.forecastUV;
+
             const tomorrowEntry = uvForecast?.find(
-              entry = entry.date === tomorrowDate
+              entry => entry.date === tomorrowDate
             );
 
             tomorrowUV = tomorrowEntry?.maxUV ?? null;
@@ -142,7 +144,8 @@ const Tomorrow = () => {
           windSpeed: windNow ?? null,
           rainChance: pseudoRainChance,
           sunrise: sunriseStr,
-          sunset: sunsetStr
+          sunset: sunsetStr,
+          tomorrowUV
         });   
       } catch(err) {
         console.error(
@@ -184,7 +187,8 @@ const {
   windSpeed,
   rainChance,
   sunrise,
-  sunset
+  sunset,
+  tomorrowUV
 } = data;
 
   const summary = generateTomorrowSummary({
@@ -196,7 +200,8 @@ const {
     windSpeed,
     rainChance,
     sunrise,
-    sunset
+    sunset,
+    tomorrowUV
   });
 
   const displayPct = (v) => (typeof v === "number" ? `${v}%` : "--");
@@ -280,6 +285,18 @@ const {
               group-hover:scale-110 group-hover:text-teal-200"/>
             <p className="text-xs uppercase tracking-wide opacity-80">Sunset</p>
             <p className="text-lg mt-2 font-bold">{sunset || "--"}</p>
+          </div>
+
+          <div
+            className="group bg-stone-600 text-center rounded py-4 shadow
+              transition-transform duration-300 hover:scale-[1.03] hover:shadow-xl"
+          >
+            <div className="flex justify-center">
+              <UVIndex
+                uv={tomorrowUV}
+                label="Max UV"
+              />
+            </div>
           </div>
         </aside>
 
