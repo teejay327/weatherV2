@@ -145,7 +145,7 @@ const FiveDays = ({ uvForecast }) => {
         5 day forecast for {place}
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-4">
 
         {forecastData.map(day => {
 
@@ -157,7 +157,7 @@ const FiveDays = ({ uvForecast }) => {
           return (
             <div
               key={day.dateKey}
-              className="bg-stone-600 text-stone-200 text-center rounded py-4 shadow
+              className="bg-stone-600 text-stone-200 text-center rounded px-2 py-4 min-w-0 shadow
                 transition-transform duration-200 hover:scale-[1.03] hover:shadow-xl"
             >
 
