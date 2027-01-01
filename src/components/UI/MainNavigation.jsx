@@ -17,7 +17,7 @@ const MainNavigation = ({ isMobile = false, closeMenu }) => {
 
   const linkClass = (active = false) => [
     "bg-stone-800 rounded-md py-2 min-h-[44px] inline-flex items-center hover:bg-slate-700",
-    isMobile ? "w-full justify-center px-2" : "px-4",
+    isMobile ? "w-full justify-center px-2" : "px-3 2xl:px-4 whitespace-nowrap",
     active ? "text-amber-400" : "text-slate-200 hover:text-yellow-400"
   ].join(" ");
 
@@ -26,7 +26,10 @@ const MainNavigation = ({ isMobile = false, closeMenu }) => {
 
   return (
     <nav>
-      <ul className={isMobile ? "grid grid-cols-2 gap-3" : "flex space-x-6"}>
+      <ul className={isMobile 
+          ? "grid grid-cols-2 gap-3" 
+          : "flex items-center gap-3 2xl:gap-6"}
+        >
         <li>
           <NavLink 
             to="/" 
