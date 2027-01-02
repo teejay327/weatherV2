@@ -10,7 +10,7 @@ const getTomorrowForecast = (forecast, now = Date.now()) => {
   localTomorrow.setUTCDate(localTomorrow.getUTCDate() + 1);
 
   const tomorrowDate = localTomorrow
-    .toISOString
+    .toISOString()
     .split("T")[0];
 
   // Select forecast entries belonging to tomorrow
@@ -61,7 +61,7 @@ const getTomorrowForecast = (forecast, now = Date.now()) => {
   const description = [...descriptionCounts.entries()].sort ((a,b) => b[1] - a[1])[0]?.[0] ?? null;
 
   return {
-    datekey: tomorrowDate,
+    dateKey: tomorrowDate,
     locationName: forecast.city?.name ?? null,
     lat: forecast.city?.coord?.lat ?? null,
     lon: forecast.city?.coord?.lon ?? null,
