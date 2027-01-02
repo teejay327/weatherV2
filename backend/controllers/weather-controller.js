@@ -153,7 +153,7 @@ const getUVIndex = async(req,res) => {
         latitude,
         longitude,
         current: "uv_index",
-        daily: "uv_index_max",
+        daily: "uv_index_max,sunrise,sunset",
         timezone: "auto",
         forecast_days: 6
       },
@@ -166,6 +166,9 @@ const getUVIndex = async(req,res) => {
     const currentUV = data.current?.uv_index ?? null;
     const dates = data.daily?.time;
     const maxUVValues = data.daily?.uv_index_max;
+
+    const sunriseValues = data.daily?.sunrise;
+    const sunsetValues = data.daily?.sunset;
 
     // check daily forecast integrity
     if (
@@ -182,7 +185,9 @@ const getUVIndex = async(req,res) => {
     // combine forecast dates and maximum UV values
     const forecastUV = dates.map((date, index) => ({
       date,
-      maxUV: maxUVValues[index] ?? null
+      maxUV: maxUVValues[index] ?? null,
+      sunrise: sunriseValues?.[index] ?? null,
+      sunset: sunsetValues?.[index] ?? null
     }));
 
     // return simplified UV data
